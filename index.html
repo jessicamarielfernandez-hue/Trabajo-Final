@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peluquería Shop Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --negro: #000000; --gris: #1a1a1a; --plata: #c0c0c0; --blanco: #ffffff; }
+        body { background-color: var(--negro); color: var(--blanco); font-family: 'Poppins', sans-serif; margin: 0; padding-bottom: 50px; }
+        
+        header { 
+            background: linear-gradient(180deg, #333, var(--negro)); 
+            padding: 20px 5%; display: flex; flex-direction: column; gap: 15px;
+            border-bottom: 1px solid #444; position: sticky; top: 0; z-index: 100;
+        }
+
+        .header-top { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+
+        /* Barra de búsqueda */
+        .search-container { width: 100%; display: flex; justify-content: center; }
+        #buscador { 
+            width: 100%; max-width: 600px; padding: 10px 20px; border-radius: 20px; 
+            border: 1px solid var(--plata); background: #222; color: white; outline: none;
+        }
+
+        .btn-carrito { 
+            background: var(--plata); border: none; padding: 10px 20px; border-radius: 30px; 
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .btn-carrito:hover { background: var(--blanco); }
+
+        .contenedor { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; padding: 40px; }
+        
+        .tarjeta { 
+            background: var(--gris); border-radius: 15px; border: 1px solid #333; 
+            overflow: hidden; text-align: center; transition: 0.3s; padding-bottom: 20px;
+        }
+        .tarjeta.hidden { display: none; } /* Para el buscador */
+        .tarjeta:hover { border-color: var(--plata); transform: translateY(-5px); }
+        
+        .img-box { background: white; width: 100%; height: 200px; display: flex; align-items: center; justify-content: center; }
+        .tarjeta img { max-width: 90%; max-height: 90%; object-fit: contain; }
+
+        .btn-add { 
+            background: transparent; color: var(--blanco); border: 2px solid var(--plata); 
+            padding: 10px 20px; border-radius: 25px; cursor: pointer; width: 85%; font-weight: 600;
+        }
+        .btn-add:hover { background: var(--plata); color: black; }
+
+        #checkout {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #f0f0f0; color: black; padding: 30px; border-radius: 20px; z-index: 1000;
+            width: 90%; max-width: 400px; box-shadow: 0 0 30px rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-top">
+        <div style="font-size: 1.6rem; font-weight: 600; letter-spacing: 1px;">Peluquería Shop</div>
+        <button class="btn-carrito" onclick="mostrarCheckout()">🛒 Carrito (<span id="count">0</span>)</button>
+    </div>
+    <div class="search-container">
+        <input type="text" id="buscador" placeholder="Buscar producto..." onkeyup="buscar()">
+    </div>
+</header>
+
+<main class="contenedor" id="lista-productos">
+    <div class="tarjeta" data-nombre="shampoo keratina">
+        <div class="img-box"><img src="imagenes/shampoo de keratina.jpeg" alt="Shampoo"></div>
+        <h3>Shampoo Keratina</h3>
+        <p>$12.000</p>
+        <button class="btn-add" onclick="sumar(12000, 'Shampoo Keratina')">AGREGAR</button>
+    </div>
+    <div class="tarjeta" data-nombre="acondicionador argan">
+        <div class="img-box"><img src="imagenes/acondicionador.jpeg" alt="Acondicionador"></div>
+        <h3>Acondicionador Argán</h3>
+        <p>$11.500</p>
+        <button class="btn-add" onclick="sumar(11500, 'Acondicionador Argán')">AGREGAR</button>
+    </div>
+    <div class="tarjeta" data-nombre="planchita profesional">
+        <div class="img-box"><img src="imagenes/planchita.jpeg" alt="Planchita"></div>
+        <h3>Planchita Profesional</h3>
+        <p>$85.000</p>
+        <button class="btn-add" onclick="sumar(85000, 'Planchita Profesional')">AGREGAR</button>
+    </div>
+    <div class="tarjeta" data-nombre="secador 2200w">
+        <div class="img-box"><img src="imagenes/secador.jpeg" alt="Secador"></div>
+        <h3>Secador 2200W</h3>
+        <p>$90.000</p>
+        <button class="btn-add" onclick="sumar(90000, 'Secador 2200W')">AGREGAR</button>
+    </div>
+    <div class="tarjeta" data-nombre="serum reparador aceite">
+        <div class="img-box">
+            <img src="imagenes/aceite.jpg" alt="Serum Reparador">
+        </div>
+        <h3>Serum Reparador</h3>
+        <p>$9.500</p>
+        <button class="btn-add" onclick="sumar(9500, 'Serum Reparador')">AGREGAR</button>
+    </div>
+</main>
+
+<div id="checkout">
+    <h2 style="margin-top:0">Tu Compra</h2>
+    <div id="lista-compra" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px;"></div>
+    <hr>
+    <h3>Total: $<span id="total-precio">0</span></h3>
+    <button onclick="finalizar()" style="width:100%; padding:12px; background:black; color:white; border:none; border-radius:10px; cursor:pointer; font-weight:bold;">FINALIZAR COMPRA</button>
+    <button onclick="cerrar()" style="width:100%; margin-top:10px; border:none; background:none; cursor:pointer; color: #666;">Cerrar</button>
+</div>
+
+<script>
+    let carrito = [];
+    let total = 0;
+
+    // Función para buscar productos
+    function buscar() {
+        let input = document.getElementById('buscador').value.toLowerCase();
+        let tarjetas = document.getElementsByClassName('tarjeta');
+
+        for (let i = 0; i < tarjetas.length; i++) {
+            let nombre = tarjetas[i].getAttribute('data-nombre');
+            if (nombre.includes(input)) {
+                tarjetas[i].classList.remove('hidden');
+            } else {
+                tarjetas[i].classList.add('hidden');
+            }
+        }
+    }
+
+    function sumar(precio, nombre) {
+        carrito.push({nombre, precio});
+        total += precio;
+        document.getElementById('count').innerText = carrito.length;
+    }
+
+    function mostrarCheckout() {
+        if(carrito.length === 0) {
+            alert("El carrito está vacío");
+            return;
+        }
+        const lista = document.getElementById('lista-compra');
+        lista.innerHTML = "";
+        carrito.forEach((item) => {
+            lista.innerHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:5px">
+                <span>${item.nombre}</span> <span>$${item.precio}</span>
+            </div>`;
+        });
+        document.getElementById('total-precio').innerText = total;
+        document.getElementById('checkout').style.display = 'block';
+    }
+
+    function cerrar() { document.getElementById('checkout').style.display = 'none'; }
+    
+    function finalizar() {
+        alert("¡Compra procesada con éxito! Total: $" + total);
+        carrito = [];
+        total = 0;
+        document.getElementById('count').innerText = "0";
+        cerrar();
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+[
+    { "id": 1, "nombre": "Shampoo Keratina", "precio": 12000, "categoria": "Lavado" },
+    { "id": 2, "nombre": "Acondicionador Argán", "precio": 11500, "categoria": "Lavado" },
+    { "id": 3, "nombre": "Planchita Profesional", "precio": 85000, "categoria": "Herramientas" },
+    { "id": 4, "nombre": "Secador 2200W", "precio": 90000, "categoria": "Herramientas" },
+    { "id": 5, "nombre": "Serum Reparador", "precio": 9500, "categoria": "Tratamiento" }
+]
